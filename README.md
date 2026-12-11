@@ -1,56 +1,73 @@
 # Easy Leak Guard
 
-**Your VPN fails silently. This catches it before anyone else does.**
+*A Norac Projects tool*
 
-You set up a VPN once, saw the green checkmark, and never thought about it again. But VPNs drop. They reconnect to a different server. They leak DNS to your ISP. They tunnel IPv4 while your real IPv6 address walks straight out the front door. Sites like dnsleaktest.com give you a single snapshot — great for the two seconds you're looking at it, useless for the other 86,398 seconds of the day.
+Your VPN can drop without telling you. Easy Leak Guard makes sure your traffic doesn't quietly fall back to your normal connection.
 
-Easy Leak Guard doesn't just watch — it changes the rules of the game. The moment you arm it, your firewall is rewritten so that traffic can *only* leave through your VPN tunnel. If the tunnel dies, there is no leak window to race against: the packets that would have leaked were already blocked before the tunnel went down. And if your exit IP changes to the wrong one — a silent server switch, a hijacked route — it escalates to a full lockdown within a couple of seconds and holds it until your real IP is back.
+A VPN kill-switch is only useful if it blocks traffic before a leak can happen. Easy Leak Guard applies firewall rules while protection is armed, so outbound traffic is restricted to your VPN tunnel and the connections you explicitly allow. If the public exit IP changes unexpectedly, it steps up to a full lockdown and keeps it there until your expected IP comes back.
 
-No account. No cloud. No telemetry. Everything it knows stays in a file on your machine.
-
----
-
-## Why you'll want it
-
-- **A status you can read from across the room.** One giant indicator: green means protected, red means blocked, yellow means reconnecting. No squinting at logs.
-- **Zero-second leak windows, by construction.** While armed, the OS firewall permanently allows outbound traffic only through your tunnel (plus your whitelist). A tunnel drop leaks *nothing* — not for a second, not for a millisecond — because the drop rule was already in place. This is how serious VPN kill-switches work, and it means protection never depends on how fast a poll loop notices something.
-- **Two-stage response.** Guard stage: tunnel-only traffic, always on while armed. If the exit IP flowing *through* the tunnel stops matching your baseline, it escalates to full lockdown — and lifts it automatically the moment your expected IP returns. Reconnected under a different interface name? Doesn't matter; recovery is keyed on your exit IP, not on interface names.
-- **It survives you closing the app.** If a leak triggers the block and the app gets closed or killed, the block *stays*. Fail-closed, the way a kill-switch should be. Reopen the app and it picks up right where it left off.
-- **It finds your tunnel automatically.** No hunting for interface names. It watches whichever interface is actually carrying your internet traffic — normally the VPN — no matter what it's called. Prefer to pin it by hand? You can.
-- **Honest history.** Every leak, drop, and block is logged with exact start/end times and durations, so you can finally see the pattern ("oh, it leaks every time the laptop wakes from sleep"). Plus a plain-English uptime stat and one-click report export.
-- **One binary, no installs.** Package it into a single `.exe` with PyInstaller and hand it to anyone.
+No account. No cloud. No telemetry. Your protection state and history stay on your machine.
 
 ---
 
-## One app, both platforms
+## 💡 Why this exists
 
-Easy Leak Guard detects whether it's on **Windows or Linux** at launch and routes everything — firewall rules, interface discovery, privilege checks — through the right backend automatically. You never pick a platform, and there's no separate build to download.
+You connect to a VPN, see the reassuring green indicator, and get on with your day. Then the laptop wakes from sleep, Wi-Fi changes, the VPN reconnects to another server, or the tunnel drops for a moment.
 
-| | Windows | Linux |
-|---|---|---|
-| Kill-switch engine | Windows Firewall (NetSecurity) | nftables |
-| Needs elevation for the kill-switch | Administrator | root / sudo |
-| Single-file binary | ✅ `.exe` via PyInstaller | Run from source or bundle per your distro |
+The problem is that a normal connection can come back before you notice anything is wrong. Your browser keeps working, your downloads continue, and your real IP may already be out in the open.
 
-Monitoring works without elevation on both — you'll just see a clear banner telling you the kill-switch is asleep until you relaunch with permissions. It never fails silently.
+A website that checks your IP once can only tell you what happened during that one test. It can't watch the other hours of the day.
+
+Easy Leak Guard takes a different approach: don't wait for a leak to be detected before blocking traffic. Put the firewall rules in place first, then monitor the connection and escalate to a stricter lockdown when the exit IP stops matching your baseline.
 
 ---
 
-## What it actually checks, every few seconds
+## 🎯 What it does
 
-- **Exit IP** — your real public address, compared against the one you armed with. Catches silent tunnel drops and server switches.
-- **DNS path** — two layers. While armed, DNS packets physically cannot leave except through the tunnel or your whitelist (port 53 is sealed everywhere else, on both platforms). On top of that there's an optional verification check: enter your VPN's DNS IP and it confirms your system is genuinely configured to use it. That check is off by default because many VPNs rotate resolver IPs — best practice is in the app and the guide below.
-- **IPv6** — the guard rules cover IPv6 too, so an IPv4-only tunnel can't be bypassed by a live IPv6 route while armed; any observed IPv6 egress is also shown in the UI.
-- **Local IP exposure** — enumerates what's visible on the host.
-- **Tunnel state** — detects the instant your internet-facing interface changes or drops, and logs how long the gap really was.
+Easy Leak Guard is more than an IP checker. It combines firewall enforcement with continuous connection monitoring:
+
+| 🛡️ Feature | 🗣️ What it means for you |
+| --- | --- |
+| 🚧 **Pre-applied kill-switch** | While armed, outbound traffic is restricted to your VPN tunnel and your configured exceptions. If the tunnel drops, traffic cannot simply fall back to your regular interface. |
+| 🔒 **Two-stage protection** | The normal Guard stage keeps traffic on the tunnel. If the exit IP no longer matches the baseline you armed with, Easy Leak Guard escalates to a full lockdown. |
+| 🔄 **Automatic recovery** | When your expected exit IP returns, the lockdown relaxes automatically. Recovery is based on the public exit IP, not the VPN interface name, so reconnecting under a different interface name is fine. |
+| 🔍 **Automatic tunnel discovery** | It identifies the interface carrying your internet traffic. You don't need to guess whether your VPN is called `tun0`, `wg0`, or something else — and you can pin an interface manually when you prefer. |
+| 🌐 **Exit IP monitoring** | Checks the public IP seen through the connection and compares it with the baseline captured when you armed protection. This helps catch silent disconnects and unexpected server changes. |
+| 🧅 **DNS leak protection** | Firewall rules prevent DNS traffic on port 53 from escaping outside the tunnel or your whitelist. An optional resolver check can also verify that your system is using the DNS IP you expect. |
+| 🧬 **IPv6 coverage** | The guard rules cover IPv6 as well as IPv4, so an IPv6 route can't quietly bypass an IPv4-only VPN tunnel while protection is armed. |
+| 🧾 **Useful history** | Leaks, tunnel drops, and blocks are recorded with start/end times and durations. You also get uptime information and a one-click report export. |
+| 🚦 **Readable status** | One clear status indicator tells you whether you're protected, blocked, or reconnecting. No need to decode a wall of firewall logs. |
+| 💥 **Fail-closed behaviour** | If a lockdown is triggered and you close or kill the app, the firewall block stays in place. Reopen the app and it can resume from the existing protection state. |
 
 ---
 
-## Get it running
+## 🖥️ Windows and Linux
 
-You've got two paths. If words like "terminal" make you sweat, skip straight to **[the Potato-Proof Guide](POTATO-PROOF-GUIDE.md)** — it's written for exactly that.
+One application, two firewall backends. Easy Leak Guard detects the operating system and uses the appropriate firewall and interface-discovery logic automatically.
 
-For everyone else:
+| | **Windows** | **Linux** |
+| --- | --- | --- |
+| Firewall backend | Windows Firewall (NetSecurity) | `nftables` |
+| Permission needed to enforce protection | Administrator | `root` / `sudo` |
+| Run from source | Yes | Yes |
+| Standalone build | Single `.exe` with PyInstaller | Run from source or package for your distribution |
+
+Monitoring can run without elevation on either platform, but the kill-switch cannot enforce firewall rules without the required permissions. The app makes that state visible rather than pretending you're protected.
+
+macOS is not currently supported.
+
+---
+
+## 🚀 Quick start
+
+### Requirements
+
+- Python **3.13**
+- Windows or Linux
+- Administrator/root permissions to enable the kill-switch
+- An active VPN connection to protect
+
+Clone the repository and install the dependencies:
 
 ```bash
 git clone https://github.com/Norac-projects/easy-leak-guard.git
@@ -58,66 +75,119 @@ cd easy-leak-guard
 pip install -r requirements.txt
 ```
 
-Then run it **with elevation** so the kill-switch can actually do its job:
+### Run on Linux
 
 ```bash
-# Linux
 sudo python main.py
+```
 
-# Windows (from an Administrator terminal)
+### Run on Windows
+
+Open **Command Prompt** or **PowerShell as Administrator**, navigate to the project folder, and run:
+
+```powershell
 python main.py
 ```
 
-Arm it once (big button on the Status tab), and you're protected.
+Once the app opens, go to the **Status** tab and press the main button to arm protection. The app captures your current VPN exit IP as the baseline and applies the firewall rules.
 
-### Build the standalone .exe (Windows)
+🥔 **New to terminals or Python?** Follow the [Potato-Proof Guide](POTATO-PROOF-GUIDE.md). It walks through downloading, installing, and launching the app one step at a time.
+
+---
+
+## 📦 Build a standalone Windows executable
+
+Want to run Easy Leak Guard without installing Python on the target machine? Build the single-file Windows executable with PyInstaller:
 
 ```bash
 pip install pyinstaller
 pyinstaller EasyLeakGuard.spec
 ```
 
-Your single binary lands in `dist/EasyLeakGuard.exe`. It requests Administrator on launch and needs nothing else installed.
+Your executable will be created here:
+
+```text
+dist/EasyLeakGuard.exe
+```
+
+The build requests Administrator privileges when launched, because the kill-switch needs permission to manage Windows Firewall rules.
 
 ---
 
-## How the kill-switch stays out of your way
+## ⚙️ What stays reachable while protection is armed?
 
-Armed doesn't mean annoying. The guard rules keep normal life working:
+A kill-switch shouldn't make your computer unusable. Easy Leak Guard keeps the essential connections working while restricting the traffic that could expose your real connection:
 
-- Everything through the tunnel flows freely
-- Your local network (printers, NAS) stays reachable — toggleable in Settings
-- Loopback and DHCP work
-- Cloudflare's `1.1.1.1` / `1.0.0.1` stay reachable so the app can verify your real IP even mid-lockdown
-- Any IPs you whitelist in Settings — put your **VPN server address** here so the client can reconnect while everything else is sealed (DNS also opens up during a lockdown so the client can resolve its server)
+- Traffic through the VPN tunnel is allowed.
+- Loopback and DHCP continue to work.
+- Local network access (for printers, NAS devices, and similar equipment) can be enabled or disabled in Settings.
+- Cloudflare's `1.1.1.1` and `1.0.0.1` remain reachable so the app can verify your public IP, including during a lockdown.
+- You can whitelist the IP addresses needed by your VPN client — for example, its server address — so it can reconnect while other traffic is blocked. DNS access for whitelisted destinations is handled as part of that recovery path.
 
-During a lockdown, the moment your real exit IP matches your baseline again, the lockdown relaxes back to guard by itself — even if your tunnel came back under a different interface name. Switched servers on purpose? **Re-arm** sets the new baseline, or **Clear block** accepts the current connection as the new normal.
-
----
-
-## Languages in this repo
-
-GitHub reports this project as **~100% Python** (about 2,100 lines across ~30 files, tests included). Under the hood it also drives small amounts of **PowerShell** (Windows firewall, routing, and DNS queries) and **nftables** rule syntax on Linux — but those live inside the Python files as strings, so GitHub's language detector counts them as Python. No separate build steps, no other toolchains.
+During a full lockdown, the app keeps checking for your expected exit IP. When it returns, protection automatically steps back to the normal Guard stage. Changed VPN servers on purpose? Re-arm to capture the new baseline, or use **Clear block** to accept the current connection as the new normal.
 
 ---
 
-## Credits & licenses
+## 🔎 What it checks
 
-Easy Leak Guard is MIT licensed (see [LICENSE](LICENSE)). It stands on:
+| Check | What it looks for |
+| --- | --- |
+| Public exit IP | Whether the address visible to the internet still matches your armed baseline. |
+| DNS path | Whether DNS traffic is restricted to the VPN tunnel or an allowed destination, with an optional check against your expected VPN resolver. |
+| IPv6 | Whether IPv6 is covered by the active guard rules and whether IPv6 egress is visible. |
+| Local addresses | Which local IP addresses are visible on the machine. |
+| Tunnel state | Whether the internet-facing interface changes or drops, including how long the interruption lasts. |
 
-- **[PySide6](https://doc.qt.io/qtforpython/)** — the desktop UI (Qt for Python), LGPL v3 / commercial. Used as a normal dynamically-linked dependency.
-- **[psutil](https://github.com/giampaolo/psutil)** — network interface and address enumeration, BSD-3-Clause.
-- **Python standard library** — `sqlite3`, `urllib`, `ctypes`, `socket`, and friends, PSF license.
-- **[PyInstaller](https://pyinstaller.org/)** — packaging, GPL with a bootloader exception that permits shipping proprietary/MIT apps.
-- **[nftables](https://netfilter.org/projects/nftables/)** (Linux) and **Windows Firewall / NetSecurity cmdlets** — system tools the app calls out to; not bundled.
-- **[Cloudflare 1.1.1.1](https://one.one.one.one/)**, **[ipify](https://www.ipify.org/)**, **[icanhazip](https://icanhazip.com/)** — public IP-echo endpoints used for exit-IP checks.
-
-A note on PySide6/Qt: it's LGPL, so distributing a PyInstaller bundle is fine as long as the Qt libraries remain replaceable (the default onefile bundle keeps them as separate shared libraries — you're good). This isn't legal advice; if you're shipping commercially, read the LGPL terms yourself.
+The DNS resolver verification is optional and disabled by default. Some VPN providers rotate resolver addresses, so enable it only when you know the DNS IP you expect to use.
 
 ---
 
-## A word on responsibility
+## 🧱 Built with
 
-This is a safety net, not a guarantee. It reduces leak windows dramatically, but no tool can promise perfect anonymity. Use it to catch the failures you'd otherwise never see — and keep your own head switched on.
+| Component | Used for | License |
+| --- | --- | --- |
+| [Python](https://www.python.org/) | Application logic and system integration | PSF License |
+| [PySide6](https://doc.qt.io/qtforpython/) | Desktop interface | LGPL-3.0 |
+| [psutil](https://github.com/giampaolo/psutil) | Network interface and address enumeration | BSD-3-Clause |
+| [PyInstaller](https://pyinstaller.org/) | Building the standalone Windows executable | GPL-2.0 with bootloader exception |
+| Windows Firewall / NetSecurity | Windows firewall enforcement | Windows system component |
+| [nftables](https://netfilter.org/projects/nftables/) | Linux firewall enforcement | Linux system component |
 
-Built by **Norac Projects**. Found a bug or have an idea? Open an issue — they get read.
+The app also uses Python's standard library for tasks such as networking, local state, and system integration. PyInstaller is a build tool, not a runtime service.
+
+---
+
+## 📬 Reach Me
+
+| Platform | Handle |
+| --- | --- |
+| ✉️ Email | [Norac-Projects@Proton.me](mailto:Norac-Projects@Proton.me) |
+| ✈️ Telegram | [@NoracProjects](https://t.me/NoracProjects) |
+| 📷 Instagram | [@NoracProjects](https://www.instagram.com/NoracProjects/) |
+| 🟠 Reddit | [u/Norac-Projects](https://www.reddit.com/user/Norac-Projects/) |
+
+---
+
+## 🤝 Let's Collaborate
+
+Found a bug, a VPN edge case, or a firewall behaviour that should be handled better? Open an issue. Reports that include your operating system, VPN type, and the steps that reproduce the problem are especially useful.
+
+I'm also happy to hear ideas around desktop tooling, networking, privacy-first software, and security-conscious system utilities. If you have an improvement in mind, open an issue or get in touch.
+
+---
+
+## ☕ Support the Work
+
+If Easy Leak Guard saved you from a leak — or just gave you some peace of mind — you're welcome to support the work. Entirely optional, always appreciated, never expected.
+
+₿ **Bitcoin (BTC):** `1Ka1cNmfhbNej9iiLzvfVzYqEZh2e1vbNk`
+
+---
+
+## 📜 License
+
+MIT — see [LICENSE](LICENSE). Use it, fork it, ship it.
+
+Part of **Norac Projects**.
+
+*Built because a VPN connection shouldn't be trusted just because its icon is green.*
