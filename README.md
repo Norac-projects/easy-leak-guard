@@ -1,7 +1,21 @@
-# Easy Leak Guard
+<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=transparent&text=Easy%20Leak%20Guard&fontSize=90&fontColor=38bdf8&animation=twinkling&height=140&fontAlignY=50" width="100%" alt="Easy Leak Guard" />
+<br />
+<b><i>A Norac Projects tool</i></b>
+<br />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1000&color=F75C7E&center=true&vCenter=true&width=850&lines=Your+VPN+can+drop.+Your+traffic+shouldn't.;Firewall+protection+before+the+leak%2C+not+after." alt="Typing SVG" />
+<br /><br />
+<img src="src/Mainscreen.png" alt="Main Screen Easy Leak Guard" width="80%" />
+<br /><br />
+<p>
+  <img src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Windows-10%2F11-00A4EF?style=for-the-badge&logo=windows&logoColor=white" />
+  <img src="https://img.shields.io/badge/Linux-Compatible-FCC624?style=for-the-badge&logo=linux&logoColor=black" />
+  <img src="https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge&logo=opensourceinitiative&logoColor=white" />
+</p>
+<br />
+</div>
 
-*A Norac Projects tool*
-<img src="scr/mainscreen.png" alt="Main Screen Easy Leak Guard" width="80%" />
 Your VPN can drop without telling you. Easy Leak Guard makes sure your traffic doesn't quietly fall back to your normal connection.
 
 A VPN kill-switch is only useful if it blocks traffic before a leak can happen. Easy Leak Guard applies firewall rules while protection is armed, so outbound traffic is restricted to your VPN tunnel and the connections you explicitly allow. If the public exit IP changes unexpectedly, it steps up to a full lockdown and keeps it there until your expected IP comes back.
