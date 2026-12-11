@@ -1,7 +1,7 @@
 # Easy Leak Guard
 
 *A Norac Projects tool*
-
+<img src="scr/mainscreen.png" alt="Main Screen Easy Leak Guard" width="80%" />
 Your VPN can drop without telling you. Easy Leak Guard makes sure your traffic doesn't quietly fall back to your normal connection.
 
 A VPN kill-switch is only useful if it blocks traffic before a leak can happen. Easy Leak Guard applies firewall rules while protection is armed, so outbound traffic is restricted to your VPN tunnel and the connections you explicitly allow. If the public exit IP changes unexpectedly, it steps up to a full lockdown and keeps it there until your expected IP comes back.
