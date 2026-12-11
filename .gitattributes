@@ -1,0 +1,3 @@
+# The PyInstaller build file is Python, not an RPM spec - keep the language
+# stats on GitHub honest.
+EasyLeakGuard.spec linguist-language=Python
